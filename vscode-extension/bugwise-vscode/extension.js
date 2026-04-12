@@ -5,17 +5,19 @@ function getConfig() {
   return {
     config,
     baseUrl: String(config.get('baseUrl') || '').trim().replace(/\/+$/, ''),
-    apiKey: String(config.get('apiKey') || '').trim(),
+    apiToken: String(config.get('apiToken') || config.get('apiKey') || '').trim(),
     defaultPriority: String(config.get('defaultPriority') || 'Medium'),
     reporterName: String(config.get('reporterName') || '').trim(),
     reporterEmail: String(config.get('reporterEmail') || '').trim(),
   };
 }
 
+let reportInFlight = false;
+
 async function ensureConfigured() {
   const settings = getConfig();
 
-  if (settings.baseUrl && settings.apiKey) {
+  if (settings.baseUrl && settings.apiToken) {
     return settings;
   }
 
@@ -29,21 +31,22 @@ async function ensureConfigured() {
   }
 
   const refreshed = getConfig();
-  return refreshed.baseUrl && refreshed.apiKey ? refreshed : null;
+  return refreshed.baseUrl && refreshed.apiToken ? refreshed : null;
 }
 
 async function configureConnection() {
-  const { config, baseUrl, apiKey, reporterName, reporterEmail } = getConfig();
+  const { config, baseUrl, apiToken, reporterName, reporterEmail } = getConfig();
 
   const nextBaseUrl = await vscode.window.showInputBox({
     prompt: 'Enter your deployed BugWise URL',
-    placeHolder: 'https://your-app.vercel.app',
+    placeHolder: 'https://your-app.onrender.com',
     value: baseUrl,
     ignoreFocusOut: true,
     validateInput: (value) => {
       if (!value.trim()) {
         return 'A deployment URL is required.';
       }
+
       try {
         const url = new URL(value.trim());
         if (!/^https?:$/.test(url.protocol)) {
@@ -52,6 +55,7 @@ async function configureConnection() {
       } catch (_error) {
         return 'Enter a valid URL.';
       }
+
       return null;
     },
   });
@@ -60,15 +64,15 @@ async function configureConnection() {
     return;
   }
 
-  const nextApiKey = await vscode.window.showInputBox({
-    prompt: 'Enter your BugWise extension API key',
+  const nextApiToken = await vscode.window.showInputBox({
+    prompt: 'Enter your BugWise personal access token',
     password: true,
-    value: apiKey,
+    value: apiToken,
     ignoreFocusOut: true,
-    validateInput: (value) => (!value.trim() ? 'An API key is required.' : null),
+    validateInput: (value) => (!value.trim() ? 'A personal access token is required.' : null),
   });
 
-  if (!nextApiKey) {
+  if (!nextApiToken) {
     return;
   }
 
@@ -85,11 +89,13 @@ async function configureConnection() {
   });
 
   await config.update('baseUrl', nextBaseUrl.trim().replace(/\/+$/, ''), vscode.ConfigurationTarget.Global);
-  await config.update('apiKey', nextApiKey.trim(), vscode.ConfigurationTarget.Global);
+  await config.update('apiToken', nextApiToken.trim(), vscode.ConfigurationTarget.Global);
   await config.update('reporterName', (nextReporterName || '').trim(), vscode.ConfigurationTarget.Global);
   await config.update('reporterEmail', (nextReporterEmail || '').trim(), vscode.ConfigurationTarget.Global);
 
-  vscode.window.showInformationMessage('BugWise connection saved.');
+  vscode.window.showInformationMessage(
+    'BugWise connection saved. You can create or revoke tokens in BugWise under Extension Tokens.'
+  );
 }
 
 async function requestJson(path, options = {}) {
@@ -101,9 +107,10 @@ async function requestJson(path, options = {}) {
 
   const response = await fetch(`${settings.baseUrl}${path}`, {
     ...options,
+    signal: AbortSignal.timeout(60000),
     headers: {
       'Content-Type': 'application/json',
-      Authorization: `Bearer ${settings.apiKey}`,
+      Authorization: `Bearer ${settings.apiToken}`,
       ...(options.headers || {}),
     },
   });
@@ -123,7 +130,6 @@ function getEditorContext() {
   const selectedText = editor ? editor.document.getText(editor.selection).trim() : '';
 
   return {
-    editor,
     selectedText,
     activeFile: editor ? editor.document.fileName : '',
     language: editor ? editor.document.languageId : '',
@@ -211,41 +217,52 @@ async function promptForReport() {
 }
 
 async function reportBug() {
+  if (reportInFlight) {
+    vscode.window.showWarningMessage('A BugWise submission is already in progress.');
+    return;
+  }
+
   const report = await promptForReport();
 
   if (!report) {
     return;
   }
 
-  await vscode.window.withProgress(
-    {
-      location: vscode.ProgressLocation.Notification,
-      title: 'Submitting bug to BugWise',
-      cancellable: false,
-    },
-    async () => {
-      const data = await requestJson('/api/extension/bugs', {
-        method: 'POST',
-        body: JSON.stringify(report),
-      });
+  reportInFlight = true;
 
-      const duplicateMessage =
-        data.duplicateCandidate && data.duplicateCandidate.score >= 0.78
-          ? ` Possible duplicate: ${data.duplicateCandidate.title} (${Math.round(
-              data.duplicateCandidate.score * 100
-            )}% match).`
-          : '';
+  try {
+    await vscode.window.withProgress(
+      {
+        location: vscode.ProgressLocation.Notification,
+        title: 'Submitting bug to BugWise',
+        cancellable: false,
+      },
+      async () => {
+        const data = await requestJson('/api/extension/bugs', {
+          method: 'POST',
+          body: JSON.stringify(report),
+        });
 
-      const choice = await vscode.window.showInformationMessage(
-        `Bug submitted successfully.${duplicateMessage}`,
-        'Open Dashboard'
-      );
+        const duplicateMessage =
+          data.duplicateCandidate && data.duplicateCandidate.score >= 0.78
+            ? ` Possible duplicate: ${data.duplicateCandidate.title} (${Math.round(
+                data.duplicateCandidate.score * 100
+              )}% match).`
+            : '';
 
-      if (choice === 'Open Dashboard') {
-        await openDashboard();
+        const choice = await vscode.window.showInformationMessage(
+          `Bug submitted successfully.${duplicateMessage}`,
+          'Open Dashboard'
+        );
+
+        if (choice === 'Open Dashboard') {
+          await openDashboard();
+        }
       }
-    }
-  );
+    );
+  } finally {
+    reportInFlight = false;
+  }
 }
 
 async function showRecentBugs() {
@@ -256,7 +273,7 @@ async function showRecentBugs() {
   }
 
   if (!Array.isArray(data.bugs) || data.bugs.length === 0) {
-    vscode.window.showInformationMessage('No bugs found for the extension account yet.');
+    vscode.window.showInformationMessage('No bugs found for this token yet.');
     return;
   }
 

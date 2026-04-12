@@ -14,7 +14,7 @@ function buildExtensionContext(body = {}) {
 }
 
 export async function GET(request) {
-  const auth = authorizeExtensionRequest(request);
+  const auth = await authorizeExtensionRequest(request);
 
   if (!auth.ok) {
     return auth.response;
@@ -32,7 +32,7 @@ export async function GET(request) {
 }
 
 export async function POST(request) {
-  const auth = authorizeExtensionRequest(request);
+  const auth = await authorizeExtensionRequest(request);
 
   if (!auth.ok) {
     return auth.response;

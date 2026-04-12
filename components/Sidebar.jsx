@@ -1,5 +1,5 @@
 import Link from 'next/link';
-import { LayoutDashboard, Bug, ListChecks } from 'lucide-react';
+import { LayoutDashboard, Bug, ListChecks, KeyRound } from 'lucide-react';
 import { auth, currentUser } from '@clerk/nextjs/server';
 import { ThemeToggle } from './ThemeToggle';
 import { UserButton } from '@clerk/nextjs';
@@ -8,6 +8,7 @@ const navItems = [
   { href: '/dashboard', label: 'Dashboard', icon: LayoutDashboard },
   { href: '/report-bug', label: 'Report Bug', icon: Bug },
   { href: '/my-bugs', label: 'My Bugs', icon: ListChecks },
+  { href: '/settings', label: 'Extension Tokens', icon: KeyRound },
 ];
 
 export async function Sidebar() {

@@ -47,7 +47,7 @@
                                                                  "bugwise.apiKey":  {
                                                                                         "type":  "string",
                                                                                         "default":  "",
-                                                                                        "markdownDescription":  "API key used for the `/api/extension/bugs` endpoint."
+                                                                                        "markdownDescription":  "Legacy shared secret support. Prefer bugwise.apiToken for personal access tokens."
                                                                                     },
                                                                  "bugwise.defaultPriority":  {
                                                                                                  "type":  "string",
@@ -68,7 +68,12 @@
                                                                                                "type":  "string",
                                                                                                "default":  "",
                                                                                                "description":  "Optional email attached to bug reports."
-                                                                                           }
+                                                                                           },
+                                                                 "bugwise.apiToken":  {
+                                                                                          "type":  "string",
+                                                                                          "default":  "",
+                                                                                          "markdownDescription":  "Personal access token created in BugWise under Extension Tokens."
+                                                                                      }
                                                              }
                                           }
                     },

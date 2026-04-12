@@ -9,9 +9,13 @@ Report bugs from VS Code directly to your deployed BugWise app.
 - Check recent bugs created through the extension
 - Open your live BugWise dashboard quickly
 
-## Required server setup
+## Recommended setup
 
-Your deployed BugWise app must define these environment variables:
+Create a personal access token in BugWise under `Extension Tokens`, then use that token in the extension.
+
+## Legacy shared-secret setup
+
+Your deployed BugWise app can still define these environment variables for private testing:
 
 ```env
 BUGWISE_EXTENSION_API_KEY=choose-a-long-random-secret
@@ -20,17 +24,18 @@ BUGWISE_EXTENSION_REPORTER_NAME=VS Code Extension
 BUGWISE_EXTENSION_REPORTER_EMAIL=extension@bugwise.local
 ```
 
-Only `BUGWISE_EXTENSION_API_KEY` is required. The rest are optional fallbacks.
+Only `BUGWISE_EXTENSION_API_KEY` is required for the legacy shared-secret mode.
 
 ## Extension setup
 
 1. Open this folder in VS Code: `vscode-extension/bugwise-vscode`
 2. Run `npm install`
 3. Press `F5` to launch an Extension Development Host
-4. Run `BugWise: Configure Connection` from the command palette
-5. Enter:
+4. In BugWise, create a token under `Extension Tokens`
+5. Run `BugWise: Configure Connection` from the command palette
+6. Enter:
    - your deployed app URL
-   - the same `BUGWISE_EXTENSION_API_KEY` configured on the server
+   - your personal access token from BugWise
 
 ## Commands
 

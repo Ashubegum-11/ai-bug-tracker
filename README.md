@@ -168,3 +168,4 @@ A standalone VS Code extension package is included in [vscode-extension/bugwise-
 It talks to the deployed app through `POST /api/extension/bugs` and `GET /api/extension/bugs`, authenticated with a bearer token using `BUGWISE_EXTENSION_API_KEY`.
 
 
+

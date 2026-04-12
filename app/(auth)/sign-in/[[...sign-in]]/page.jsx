@@ -1,5 +1,6 @@
 import Link from 'next/link';
 import { SignIn } from '@clerk/nextjs';
+import { ClerkRuntimeBoundary } from '@/components/auth/ClerkRuntimeBoundary';
 
 export default function SignInPage() {
   if (!process.env.NEXT_PUBLIC_CLERK_PUBLISHABLE_KEY) {
@@ -23,34 +24,36 @@ export default function SignInPage() {
           </p>
         </div>
 
-        <SignIn
-          path="/sign-in"
-          routing="path"
-          signUpUrl="/sign-up"
-          forceRedirectUrl="/dashboard"
-          appearance={{
-            variables: {
-              colorPrimary: '#14b8a6',
-              colorBackground: 'transparent',
-              colorText: '#17324d',
-              colorInputBackground: '#ffffff',
-              colorInputBorder: '#cbd5e1',
-              borderRadius: '12px',
-            },
-            elements: {
-              card: 'bg-transparent border-none shadow-none',
-              headerTitle: 'hidden',
-              headerSubtitle: 'hidden',
-              formFieldInput:
-                'rounded-xl border border-slate-300 bg-white px-4 py-3 text-slate-900 placeholder-slate-400 focus:ring-2 focus:ring-teal-500',
-              socialButtonsBlockButton:
-                'rounded-xl bg-white text-slate-700 border border-slate-300 hover:bg-slate-50 transition-all',
-              buttonPrimary:
-                'rounded-xl bg-teal-500 px-4 py-3 text-white hover:bg-teal-400 transition-all',
-              footerActionLink: 'text-teal-600 hover:text-teal-500',
-            },
-          }}
-        />
+        <ClerkRuntimeBoundary>
+          <SignIn
+            path="/sign-in"
+            routing="path"
+            signUpUrl="/sign-up"
+            forceRedirectUrl="/dashboard"
+            appearance={{
+              variables: {
+                colorPrimary: '#14b8a6',
+                colorBackground: 'transparent',
+                colorText: '#17324d',
+                colorInputBackground: '#ffffff',
+                colorInputBorder: '#cbd5e1',
+                borderRadius: '12px',
+              },
+              elements: {
+                card: 'bg-transparent border-none shadow-none',
+                headerTitle: 'hidden',
+                headerSubtitle: 'hidden',
+                formFieldInput:
+                  'rounded-xl border border-slate-300 bg-white px-4 py-3 text-slate-900 placeholder-slate-400 focus:ring-2 focus:ring-teal-500',
+                socialButtonsBlockButton:
+                  'rounded-xl bg-white text-slate-700 border border-slate-300 hover:bg-slate-50 transition-all',
+                buttonPrimary:
+                  'rounded-xl bg-teal-500 px-4 py-3 text-white hover:bg-teal-400 transition-all',
+                footerActionLink: 'text-teal-600 hover:text-teal-500',
+              },
+            }}
+          />
+        </ClerkRuntimeBoundary>
 
         <div className="mt-6 text-center text-sm text-slate-600">
           Don&apos;t have an account?{' '}
