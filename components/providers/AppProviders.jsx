@@ -10,7 +10,7 @@ export function AppProviders({ children }) {
 
   if (!publishableKey) {
     return (
-      <ThemeProvider attribute="class" defaultTheme="dark" enableSystem>
+      <ThemeProvider attribute="class" defaultTheme="light" enableSystem>
         {children}
         <Toaster
           richColors
@@ -26,7 +26,7 @@ export function AppProviders({ children }) {
   return (
     <ClerkRuntimeBoundary>
       <ClerkProvider publishableKey={publishableKey}>
-        <ThemeProvider attribute="class" defaultTheme="dark" enableSystem>
+        <ThemeProvider attribute="class" defaultTheme="light" enableSystem>
           {children}
           <Toaster
             richColors
