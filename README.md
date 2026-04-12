@@ -10,7 +10,9 @@ BugWise is an AI-assisted bug tracking app built with Next.js, Clerk, MongoDB, a
 - AI-generated suggestions for likely cause and possible fix
 - Duplicate detection using TF-IDF similarity scoring
 - Bug status management and personal bug history
+- Personal access tokens for VS Code extension users
 - CSV export support for bug records
+- Standalone VS Code extension package for editor-based bug submission
 - Responsive UI with modern landing, dashboard, loading, and toast states
 
 ## Tech Stack
@@ -65,6 +67,7 @@ Authenticated users can:
 - Inspect recent suggestions
 - Update bug status
 - Export records
+- Create and revoke personal extension tokens from `/settings`
 
 ## Project Structure
 
@@ -102,8 +105,9 @@ Notes:
 - `MONGODB_URI` is required.
 - Clerk keys are required for authentication.
 - `OPENAI_API_KEY` is optional.
-- `BUGWISE_EXTENSION_API_KEY` is required only if you want the VS Code extension to submit bugs into the deployed app.
-- The other `BUGWISE_EXTENSION_*` values are optional defaults for extension-created reports.
+- For normal/public extension usage, users should create personal access tokens inside the app under `/settings`.
+- `BUGWISE_EXTENSION_API_KEY` is only needed for the legacy shared-secret extension mode.
+- The other `BUGWISE_EXTENSION_*` values are optional defaults for legacy shared-secret extension reports.
 
 ## Getting Started
 
@@ -144,9 +148,13 @@ npm run lint
 - `/dashboard`
 - `/report-bug`
 - `/my-bugs`
+- `/settings`
 - `/api/bugs`
 - `/api/bugs/[id]`
 - `/api/bugs/export`
+- `/api/extension/bugs`
+- `/api/extension/tokens`
+- `/api/extension/tokens/[id]`
 
 ## Production Check
 
@@ -165,7 +173,19 @@ BugWise is designed to make bug reporting faster and triage more consistent. Ins
 
 A standalone VS Code extension package is included in [vscode-extension/bugwise-vscode](/d:/ai-bug-tracker/ai-bug-tracker/ai-bug-tracker/vscode-extension/bugwise-vscode).
 
-It talks to the deployed app through `POST /api/extension/bugs` and `GET /api/extension/bugs`, authenticated with a bearer token using `BUGWISE_EXTENSION_API_KEY`.
+It talks to the deployed app through `POST /api/extension/bugs` and `GET /api/extension/bugs`.
 
+Recommended setup:
+
+1. Sign in to BugWise
+2. Open `/settings`
+3. Create a personal access token under `Extension Tokens`
+4. Install the VS Code extension from the packaged `.vsix` or the extension folder
+5. Run `BugWise: Configure Connection`
+6. Enter:
+   - your deployed BugWise URL
+   - your personal access token
+
+Legacy shared-secret mode using `BUGWISE_EXTENSION_API_KEY` is still supported for private testing, but personal tokens are the recommended setup before sharing the extension with other users.
 
 
