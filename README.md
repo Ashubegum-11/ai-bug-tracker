@@ -98,6 +98,7 @@ BUGWISE_EXTENSION_API_KEY=your_extension_shared_secret_optional
 BUGWISE_EXTENSION_USER_ID=extension-user_optional
 BUGWISE_EXTENSION_REPORTER_NAME=VS_Code_Extension_optional
 BUGWISE_EXTENSION_REPORTER_EMAIL=extension@bugwise.local_optional
+OPEN_API_KEY=key
 ```
 
 Notes:
