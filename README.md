@@ -91,6 +91,10 @@ NEXT_PUBLIC_CLERK_AFTER_SIGN_IN_URL=/dashboard
 NEXT_PUBLIC_CLERK_AFTER_SIGN_UP_URL=/dashboard
 MONGODB_URI=your_mongodb_connection_string
 OPENAI_API_KEY=your_openai_api_key_optional
+BUGWISE_EXTENSION_API_KEY=your_extension_shared_secret_optional
+BUGWISE_EXTENSION_USER_ID=extension-user_optional
+BUGWISE_EXTENSION_REPORTER_NAME=VS_Code_Extension_optional
+BUGWISE_EXTENSION_REPORTER_EMAIL=extension@bugwise.local_optional
 ```
 
 Notes:
@@ -98,6 +102,8 @@ Notes:
 - `MONGODB_URI` is required.
 - Clerk keys are required for authentication.
 - `OPENAI_API_KEY` is optional.
+- `BUGWISE_EXTENSION_API_KEY` is required only if you want the VS Code extension to submit bugs into the deployed app.
+- The other `BUGWISE_EXTENSION_*` values are optional defaults for extension-created reports.
 
 ## Getting Started
 
@@ -154,3 +160,11 @@ npm run build
 ## Why This Project
 
 BugWise is designed to make bug reporting faster and triage more consistent. Instead of storing raw issue data only, it adds duplicate awareness and AI-assisted guidance so teams can move from report to action more quickly.
+
+## VS Code Extension
+
+A standalone VS Code extension package is included in [vscode-extension/bugwise-vscode](/d:/ai-bug-tracker/ai-bug-tracker/ai-bug-tracker/vscode-extension/bugwise-vscode).
+
+It talks to the deployed app through `POST /api/extension/bugs` and `GET /api/extension/bugs`, authenticated with a bearer token using `BUGWISE_EXTENSION_API_KEY`.
+
+
